@@ -1,0 +1,116 @@
+import pandas as pd
+from sqlalchemy import create_engine
+import matplotlib.pyplot as plt
+
+super_store_data=pd.read_csv('/Users/jimmymartinez/Downloads/train.csv')
+engine=create_engine('sqlite:///superstore.db')
+super_store_data.to_sql("orders", engine, if_exists="replace", index=False)
+pd.read_sql("PRAGMA table_info(orders);", engine)
+
+df_check=pd.read_sql(
+    """
+    SELECT REGION,
+    COUNT (*) AS total_orders
+    FROM orders
+    GROUP BY Region
+    ORDER BY total_orders DESC
+     """,
+    engine
+)
+print(df_check)
+
+import matplotlib.pyplot as plt
+engine=create_engine('sqlite:///superstore.db')
+df_check=pd.read_sql(
+    f'''
+    SELECT Category, SUM(Sales) AS total_sales
+    FROM Orders
+    GROUP BY Category
+    ORDER BY SUM(Sales) DESC
+    ''',
+    con=engine
+)
+plt.figure(figsize = (10,10))
+plt.barh(df_check['Category'], df_check['total_sales'])
+plt.xlabel('Total Sales')
+plt.ylabel('Category')
+plt.title('Category with most sales orders')
+plt.gca().invert_yaxis()
+plt.show()
+
+
+print(df_check)
+
+engine=create_engine('sqlite:///superstore.db')
+df_check=pd.read_sql(
+    '''
+    SELECT Category, SUM(Sales) AS total_sales
+    FROM Orders
+    Where Region = 'East'
+    GROUP BY Category
+    ORDER BY SUM(Sales) DESC
+ ''',
+    con=engine)
+plt.figure(figsize = (10,10))
+plt.barh(df_check['Category'], df_check['total_sales'],color='purple')
+plt.xlabel('Total Sales')
+plt.ylabel('Category')
+plt.title('Category with most sales orders in the East region')
+plt.gca().invert_yaxis()
+print(df_check)
+
+engine=create_engine('sqlite:///superstore.db')
+df_check=pd.read_sql('''
+SELECT "Sub-Category", SUM(Sales) AS total_sales
+FROM Orders
+WHERE Region = 'East'
+AND Category= 'Technology'
+GROUP BY "Sub-Category"
+ORDER BY total_sales DESC
+''',
+    con=engine)
+print(df_check)
+
+
+df_check=pd.read_sql('''
+SELECT "Sub-Category", SUM(Sales) As total_sales
+FROM Orders
+WHERE Region = 'West'
+AND Category= 'Technology'
+GROUP BY "Sub-Category"
+ORDER BY total_sales DESC''',
+    con=engine)
+print(df_check)
+
+from sqlalchemy import create_engine
+engine=create_engine('sqlite:///superstore.db')
+import pandas as pd
+df_check=pd.read_sql('''
+SELECT Region,
+    "Sub-Category",
+    SUM(Sales) AS total_sales
+FROM Orders
+WHERE CATEGORY = 'Technology'
+    AND Region IN ('West', 'East')
+GROUP BY Region, "Sub-Category"
+ORDER BY total_sales DESC''',
+ con=engine)
+print(df_check)
+
+df_check=pd.read_sql('''
+SELECT
+    SEGMENT,
+    COUNT(*) AS total_orders
+FROM Orders
+GROUP BY SEGMENT
+ORDER BY total_orders DESC
+''',
+    con=engine)
+plt.figure(figsize = (10,10))
+plt.barh(df_check['Segment'], df_check['total_orders'], color='red')
+plt.xlabel('total orders')
+plt.ylabel('Segment')
+plt.title('Total order by segment')
+plt.gca().invert_yaxis()
+plt.show()
+print(df_check)
